@@ -1567,7 +1567,7 @@ const hasDeptSheet = Array.isArray(remote.HospitalDepartments) && remote.Hospita
 const hasProfSheet = Array.isArray(remote.Professions) && remote.Professions.length > 0;
 const hasRemoteDeptProf = Array.isArray(remote.Notifications) &&
 remote.Notifications.some(n => n.NotificationID === 'SYS_CFG_DEPT_PROF' && String(n.Message || '').startsWith('__SYS_CHUNK__:DeptProfBundle:'));
-if ((!hasDeptSheet || !hasProfSheet || !hasRemoteDeptProf) && getGasUrl().startsWith('http')) {
+if ((!hasDeptSheet || !hasProfSheet) && getGasUrl().startsWith('http')) {
 await syncGlobalSettingsToCloud();
 }
 }
