@@ -814,9 +814,8 @@ color: #ffffff !important;
 </div>
 </div>
 </div>
-<script>
- /**
- <!-- ====== วางส่วนนี้แทนที่โค้ด supabase-adapter.js เดิม (ก่อน <script> หลัก) ====== -->
+
+<!-- ====== supabase-adapter.js (ดักจับคำสั่งทั้งหมดส่งเข้า Supabase) ====== -->
 <script>
 /*
  * supabase-adapter.js
@@ -1027,7 +1026,7 @@ color: #ffffff !important;
     status: 200, headers: { 'Content-Type': 'application/json' }
   });
 
-  // ดักจับทุกคำสั่งที่เคยยิงไป Google Apps Script และส่งเข้า Supabase แทนทันที
+// ดักจับทุกคำสั่งที่เคยยิงไป Google Apps Script และส่งเข้า Supabase แทนทันที
   window.fetch = function (input, init) {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
     if (/script\.google\.com|supabase-virtual-api/i.test(url) && init && typeof init.body === 'string') {
@@ -1042,13 +1041,16 @@ color: #ffffff !important;
     return origFetch(input, init);
   };
 
+  console.info('[supabase-adapter] พร้อมใช้งาน →', SUPABASE_URL);
+})();
+</script>
+
 <script>
 /**
-•	============================================================================
-•	E-LEARNING PHARMACY - FULL ENTERPRISE SPA CONTROLLER + GOOGLE SHEETS SYNC
-•	เชื่อมต่อกับ Google Sheet: pharmacyelearn (1VNOesayYl-mVbEgPurtE2luadyiQDPJAPjIQl3PEDUo)
-•	============================================================================
-*/
+ * ============================================================================
+ * E-LEARNING PHARMACY - FULL ENTERPRISE SPA CONTROLLER
+ * ============================================================================
+ */
 const GLOBAL_CACHE_VERSION = "pharmacyelearn_sync_2026_12_02_v4";
 const DB_STORAGE_KEY = "edulearn_hospital_db_v5";
 const TARGET_SPREADSHEET_ID = "1VNOesayYl-mVbEgPurtE2luadyiQDPJAPjIQl3PEDUo";
