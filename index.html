@@ -816,21 +816,21 @@ color: #ffffff !important;
 </div>
 <script>
  /**
+ <!-- ====== วางส่วนนี้แทนที่โค้ด supabase-adapter.js เดิม (ก่อน <script> หลัก) ====== -->
+<script>
+/*
  * supabase-adapter.js
- * ทำให้แอปเดิม (ที่เรียก Google Apps Script) ทำงานกับ Supabase โดยไม่ต้องแก้โค้ดส่วนอื่น
- * หลักการ: ดักจับ fetch() ที่ยิงไป script.google.com แล้วแปลง action เดิมเป็นคำสั่ง Supabase REST
- *
- * วางไฟล์นี้ "ก่อน" <script> หลักของแอป
+ * ดักจับคำสั่งบันทึก/ดึงข้อมูลทั้งหมด และส่งตรงไปที่ Supabase 100% (ยกเลิก Google Sheets)
  */
 (function () {
   'use strict';
 
-  // ====== แก้ 2 ค่านี้ (Supabase > Project Settings > API) ======
+  // ====== ตั้งค่า Supabase ของคุณ ======
   const SUPABASE_URL = 'https://cdpehxzwmuyirfbgczgz.supabase.co';
   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNkcGVoeHp3bXV5aXJmYmdjemd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MjkyNTMsImV4cCI6MjExMzEwNTI1M30.fHCbdjbBv0UxWjMnwCBySvbpeEafO-c4CSRjTyNKLuM';
-  // ===============================================================
+  // ====================================
 
-  const EMAIL_FUNCTION = 'send-email'; // ชื่อ Edge Function ส่งอีเมล
+  const EMAIL_FUNCTION = 'send-email';
   const origFetch = window.fetch.bind(window);
 
   const ENTITIES = {
@@ -857,10 +857,8 @@ color: #ffffff !important;
     SystemSettings: 'system_settings'
   };
 
-  // ---------- HTTP helpers ----------
   function buildHeaders(extra) {
     const h = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
-    // คีย์แบบ JWT (eyJ...) ส่งเป็น Bearer ได้ ส่วน sb_publishable_... ใช้ apikey อย่างเดียว
     if (SUPABASE_KEY.startsWith('eyJ')) h.Authorization = 'Bearer ' + SUPABASE_KEY;
     return Object.assign(h, extra || {});
   }
@@ -903,7 +901,6 @@ color: #ffffff !important;
     return res.json();
   }
 
-  // ดึงทุกแถว (PostgREST จำกัดครั้งละ 1000 แถว จึงต้องแบ่งหน้า)
   async function fetchAll(table, columns, orderBy) {
     const out = [];
     const size = 1000;
@@ -921,7 +918,6 @@ color: #ffffff !important;
 
   const clone = (o) => (typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
 
-  // ---------- syncAllData ----------
   let lastFingerprint = null;
   let cachedData = null;
 
@@ -956,7 +952,6 @@ color: #ffffff !important;
     return clone(data);
   }
 
-  // ---------- ส่งอีเมลผ่าน Edge Function ----------
   async function callEmailFunction(body) {
     const res = await origFetch(`${SUPABASE_URL}/functions/v1/${EMAIL_FUNCTION}`, {
       method: 'POST',
@@ -971,7 +966,6 @@ color: #ffffff !important;
     return json;
   }
 
-  // ---------- ตัวจัดการ action เดิมของ Apps Script ----------
   async function handle(action, payload) {
     if (SAVE_ACTIONS[action]) {
       const ent = ENTITIES[SAVE_ACTIONS[action]];
@@ -985,16 +979,14 @@ color: #ffffff !important;
     switch (action) {
       case 'syncAllData': {
         const tid = (typeof TARGET_SPREADSHEET_ID !== 'undefined') ? TARGET_SPREADSHEET_ID : '';
-        return { status: 'success', data: await pullAll(), spreadsheetId: tid, spreadsheetName: 'Supabase' };
+        return { status: 'success', data: await pullAll(), spreadsheetId: tid, spreadsheetName: 'Supabase Cloud' };
       }
-
       case 'deleteRecord': {
         const table = DELETE_TABLES[payload && payload.sheetName];
         if (!table || payload.id === undefined) return { status: 'error', message: 'deleteRecord: ข้อมูลไม่ครบ' };
         await removeById(table, payload.id);
         return { status: 'success' };
       }
-
       case 'saveSystemSettings': {
         const rows = Object.keys(payload || {})
           .filter(k => payload[k] !== undefined && payload[k] !== null)
@@ -1002,7 +994,6 @@ color: #ffffff !important;
         await upsert('system_settings', rows);
         return { status: 'success' };
       }
-
       case 'saveCertSettings': {
         const rows = Object.keys(payload || {})
           .filter(k => payload[k] !== undefined && payload[k] !== null)
@@ -1010,7 +1001,6 @@ color: #ffffff !important;
         await upsert('cert_settings', rows);
         return { status: 'success' };
       }
-
       case 'replaceDeptProfSheets': {
         await rpc('replace_dept_prof', {
           depts: (payload && payload.HospitalDepartments) || [],
@@ -1018,7 +1008,6 @@ color: #ffffff !important;
         });
         return { status: 'success' };
       }
-
       case 'sendResetPasswordEmail':
         return callEmailFunction({
           type: 'reset',
@@ -1027,10 +1016,8 @@ color: #ffffff !important;
           resetCode: payload.resetCode,
           appUrl: payload.appUrl
         });
-
       case 'sendCertEmail':
         return callEmailFunction(Object.assign({ type: 'cert' }, payload));
-
       default:
         return { status: 'error', message: 'ไม่รู้จัก action: ' + action };
     }
@@ -1040,10 +1027,10 @@ color: #ffffff !important;
     status: 200, headers: { 'Content-Type': 'application/json' }
   });
 
-  // ---------- ดักจับ fetch ที่ยิงไป Google Apps Script ----------
+  // ดักจับทุกคำสั่งที่เคยยิงไป Google Apps Script และส่งเข้า Supabase แทนทันที
   window.fetch = function (input, init) {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
-    if (/script\.google\.com/i.test(url) && init && typeof init.body === 'string') {
+    if (/script\.google\.com|supabase-virtual-api/i.test(url) && init && typeof init.body === 'string') {
       let parsed = null;
       try { parsed = JSON.parse(init.body); } catch (e) {}
       if (parsed && parsed.action) {
@@ -1054,10 +1041,6 @@ color: #ffffff !important;
     }
     return origFetch(input, init);
   };
-
-  console.info('[supabase-adapter] พร้อมใช้งาน →', SUPABASE_URL);
-})();
-</script>
 
 <script>
 /**
