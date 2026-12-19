@@ -815,6 +815,248 @@ color: #ffffff !important;
 </div>
 </div>
 
+ /**
+ * supabase-adapter.js
+ * ทำให้แอปเดิม (ที่เรียก Google Apps Script) ทำงานกับ Supabase โดยไม่ต้องแก้โค้ดส่วนอื่น
+ * หลักการ: ดักจับ fetch() ที่ยิงไป script.google.com แล้วแปลง action เดิมเป็นคำสั่ง Supabase REST
+ *
+ * วางไฟล์นี้ "ก่อน" <script> หลักของแอป
+ */
+(function () {
+  'use strict';
+
+  // ====== แก้ 2 ค่านี้ (Supabase > Project Settings > API) ======
+  const SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
+  const SUPABASE_KEY = 'YOUR_ANON_OR_PUBLISHABLE_KEY';
+  // ===============================================================
+
+  const EMAIL_FUNCTION = 'send-email'; // ชื่อ Edge Function ส่งอีเมล
+  const origFetch = window.fetch.bind(window);
+
+  const ENTITIES = {
+    Users:         { table: 'users',         pk: 'UserID' },
+    Courses:       { table: 'courses',       pk: 'CourseID' },
+    Lessons:       { table: 'lessons',       pk: 'LessonID' },
+    Progress:      { table: 'progress',      pk: 'ProgressID' },
+    Quiz:          { table: 'quiz',          pk: 'QuizID' },
+    Scores:        { table: 'scores',        pk: 'ScoreID' },
+    Certificates:  { table: 'certificates',  pk: 'CertificateID' },
+    Notifications: { table: 'notifications', pk: 'NotificationID' }
+  };
+
+  const SAVE_ACTIONS = {
+    saveUser: 'Users', saveCourse: 'Courses', saveLesson: 'Lessons',
+    saveProgress: 'Progress', saveQuiz: 'Quiz', saveScore: 'Scores',
+    saveCertificate: 'Certificates', saveNotification: 'Notifications'
+  };
+
+  const DELETE_TABLES = {
+    Users: 'users', Courses: 'courses', Lessons: 'lessons', Progress: 'progress',
+    Quiz: 'quiz', Scores: 'scores', Certificates: 'certificates',
+    Notifications: 'notifications', CertSettings: 'cert_settings',
+    SystemSettings: 'system_settings'
+  };
+
+  // ---------- HTTP helpers ----------
+  function buildHeaders(extra) {
+    const h = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
+    // คีย์แบบ JWT (eyJ...) ส่งเป็น Bearer ได้ ส่วน sb_publishable_... ใช้ apikey อย่างเดียว
+    if (SUPABASE_KEY.startsWith('eyJ')) h.Authorization = 'Bearer ' + SUPABASE_KEY;
+    return Object.assign(h, extra || {});
+  }
+
+  async function request(path, init) {
+    const opts = Object.assign({ cache: 'no-store' }, init || {});
+    opts.headers = buildHeaders(init && init.headers);
+    const res = await origFetch(SUPABASE_URL + path, opts);
+    if (!res.ok) {
+      let msg = '';
+      try { const j = await res.clone().json(); msg = j.message || j.error || ''; } catch (e) {}
+      throw new Error(`Supabase ${res.status}: ${msg || res.statusText}`);
+    }
+    return res;
+  }
+
+  async function upsert(table, rows) {
+    const size = 50;
+    for (let i = 0; i < rows.length; i += size) {
+      await request(`/rest/v1/${table}?on_conflict=id`, {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(rows.slice(i, i + size))
+      });
+    }
+  }
+
+  async function removeById(table, id) {
+    await request(`/rest/v1/${table}?id=eq.${encodeURIComponent(String(id))}`, {
+      method: 'DELETE',
+      headers: { Prefer: 'return=minimal' }
+    });
+  }
+
+  async function rpc(name, args) {
+    const res = await request(`/rest/v1/rpc/${name}`, {
+      method: 'POST',
+      body: JSON.stringify(args || {})
+    });
+    return res.json();
+  }
+
+  // ดึงทุกแถว (PostgREST จำกัดครั้งละ 1000 แถว จึงต้องแบ่งหน้า)
+  async function fetchAll(table, columns, orderBy) {
+    const out = [];
+    const size = 1000;
+    for (let from = 0; ; from += size) {
+      const res = await request(
+        `/rest/v1/${table}?select=${columns}&order=${orderBy}`,
+        { headers: { Range: `${from}-${from + size - 1}`, 'Range-Unit': 'items' } }
+      );
+      const rows = await res.json();
+      out.push(...rows);
+      if (rows.length < size) break;
+    }
+    return out;
+  }
+
+  const clone = (o) => (typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
+
+  // ---------- syncAllData ----------
+  let lastFingerprint = null;
+  let cachedData = null;
+
+  async function pullAll() {
+    let fp = null;
+    try { fp = await rpc('sync_fingerprint'); } catch (e) { fp = null; }
+    if (fp && cachedData && fp === lastFingerprint) return clone(cachedData);
+
+    const entityNames = Object.keys(ENTITIES);
+    const [entityRows, settingRows, certRows, deptRows, profRows] = await Promise.all([
+      Promise.all(entityNames.map(n => fetchAll(ENTITIES[n].table, 'id,data', 'id.asc'))),
+      fetchAll('system_settings', 'id,data', 'id.asc'),
+      fetchAll('cert_settings', 'id,data', 'id.asc'),
+      fetchAll('hospital_departments', 'name,sort_order', 'sort_order.asc,name.asc'),
+      fetchAll('professions', 'name,sort_order', 'sort_order.asc,name.asc')
+    ]);
+
+    const data = {};
+    entityNames.forEach((n, i) => {
+      const pk = ENTITIES[n].pk;
+      data[n] = entityRows[i].map(r => Object.assign({}, r.data, { [pk]: r.id }));
+    });
+    data.SystemSettings = {};
+    settingRows.forEach(r => { data.SystemSettings[r.id] = r.data; });
+    data.CertSettings = {};
+    certRows.forEach(r => { data.CertSettings[r.id] = r.data; });
+    data.HospitalDepartments = deptRows.map(r => r.name);
+    data.Professions = profRows.map(r => r.name);
+
+    cachedData = data;
+    lastFingerprint = fp;
+    return clone(data);
+  }
+
+  // ---------- ส่งอีเมลผ่าน Edge Function ----------
+  async function callEmailFunction(body) {
+    const res = await origFetch(`${SUPABASE_URL}/functions/v1/${EMAIL_FUNCTION}`, {
+      method: 'POST',
+      headers: buildHeaders(),
+      body: JSON.stringify(body)
+    });
+    let json = null;
+    try { json = await res.json(); } catch (e) {}
+    if (!res.ok || !json) {
+      return { status: 'error', message: (json && json.message) || `Edge Function ตอบกลับ ${res.status}` };
+    }
+    return json;
+  }
+
+  // ---------- ตัวจัดการ action เดิมของ Apps Script ----------
+  async function handle(action, payload) {
+    if (SAVE_ACTIONS[action]) {
+      const ent = ENTITIES[SAVE_ACTIONS[action]];
+      if (!payload || payload[ent.pk] === undefined || payload[ent.pk] === null || payload[ent.pk] === '') {
+        return { status: 'error', message: `ไม่พบ ${ent.pk}` };
+      }
+      await upsert(ent.table, [{ id: String(payload[ent.pk]), data: payload }]);
+      return { status: 'success' };
+    }
+
+    switch (action) {
+      case 'syncAllData': {
+        const tid = (typeof TARGET_SPREADSHEET_ID !== 'undefined') ? TARGET_SPREADSHEET_ID : '';
+        return { status: 'success', data: await pullAll(), spreadsheetId: tid, spreadsheetName: 'Supabase' };
+      }
+
+      case 'deleteRecord': {
+        const table = DELETE_TABLES[payload && payload.sheetName];
+        if (!table || payload.id === undefined) return { status: 'error', message: 'deleteRecord: ข้อมูลไม่ครบ' };
+        await removeById(table, payload.id);
+        return { status: 'success' };
+      }
+
+      case 'saveSystemSettings': {
+        const rows = Object.keys(payload || {})
+          .filter(k => payload[k] !== undefined && payload[k] !== null)
+          .map(k => ({ id: k, data: payload[k] }));
+        await upsert('system_settings', rows);
+        return { status: 'success' };
+      }
+
+      case 'saveCertSettings': {
+        const rows = Object.keys(payload || {})
+          .filter(k => payload[k] !== undefined && payload[k] !== null)
+          .map(k => ({ id: k, data: payload[k] }));
+        await upsert('cert_settings', rows);
+        return { status: 'success' };
+      }
+
+      case 'replaceDeptProfSheets': {
+        await rpc('replace_dept_prof', {
+          depts: (payload && payload.HospitalDepartments) || [],
+          profs: (payload && payload.Professions) || []
+        });
+        return { status: 'success' };
+      }
+
+      case 'sendResetPasswordEmail':
+        return callEmailFunction({
+          type: 'reset',
+          email: payload.email,
+          fullName: payload.fullName,
+          resetCode: payload.resetCode,
+          appUrl: payload.appUrl
+        });
+
+      case 'sendCertEmail':
+        return callEmailFunction(Object.assign({ type: 'cert' }, payload));
+
+      default:
+        return { status: 'error', message: 'ไม่รู้จัก action: ' + action };
+    }
+  }
+
+  const jsonResponse = (obj) => new Response(JSON.stringify(obj), {
+    status: 200, headers: { 'Content-Type': 'application/json' }
+  });
+
+  // ---------- ดักจับ fetch ที่ยิงไป Google Apps Script ----------
+  window.fetch = function (input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (/script\.google\.com/i.test(url) && init && typeof init.body === 'string') {
+      let parsed = null;
+      try { parsed = JSON.parse(init.body); } catch (e) {}
+      if (parsed && parsed.action) {
+        return handle(parsed.action, parsed.payload || {})
+          .then(jsonResponse)
+          .catch(err => jsonResponse({ status: 'error', message: err.message || String(err) }));
+      }
+    }
+    return origFetch(input, init);
+  };
+
+  console.info('[supabase-adapter] พร้อมใช้งาน →', SUPABASE_URL);
+})();   
 <script>
 /**
 •	============================================================================
