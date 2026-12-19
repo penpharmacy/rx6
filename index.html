@@ -273,77 +273,11 @@ color: #ffffff !important;
 </button>
 </form>
 
-<button onclick="sendCertToRegisteredEmail()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center gap-2 shadow">
-function handleLoginSubmit(e) {
-if (e && typeof e.preventDefault === 'function') e.preventDefault();
-ensureDefaultAdminExists();
-db.Users = normalizeUserRecords(db.Users);
-const identityEl = document.getElementById('loginIdentity');
-const passEl = document.getElementById('loginPass');
-if (!identityEl || !passEl) return;
-
-const identity = identityEl.value.trim();
-const pass = passEl.value.trim();
-
-if (!identity || !pass) {
-showSafeAlert('warning', 'กรุณากรอกข้อมูล', 'โปรดระบุชื่อผู้ใช้/อีเมล และรหัสผ่านให้ครบถ้วน', '#15803d');
-return;
-}
-
-const idLower = identity.toLowerCase();
-const isDefaultAdminCreds = (idLower === 'admin' || idLower === 'penpharmacypp@gmail.com') && pass === 'pen123456';
-
-let user = (db.Users || []).find(u => {
-const matchId = String(u.UserID || '').trim().toLowerCase() === idLower ||
-String(u.Email || '').trim().toLowerCase() === idLower ||
-(idLower === 'admin' && String(u.Role || '').trim().toLowerCase() === 'admin');
-if (!matchId) return false;
-const possiblePasses = [u.Password, u.Department, u.Profession].map(v => String(v ?? '').trim());
-return possiblePasses.includes(String(pass));
-});
-
-if (!user && isDefaultAdminCreds) {
-user = (db.Users || []).find(u =>
-String(u.UserID || '').trim().toLowerCase() === 'admin' ||
-String(u.Email || '').trim().toLowerCase() === 'penpharmacypp@gmail.com' ||
-String(u.Role || '').trim().toLowerCase() === 'admin'
-);
-if (!user) {
-user = JSON.parse(JSON.stringify(initialDatabase.Users[0]));
-db.Users.unshift(user);
-}
-user.Role = 'Admin';
-user.Email = 'penpharmacypp@gmail.com';
-user.Password = 'pen123456';
-user.Status = 'Active';
-}
-
-if (!user) {
-showSafeAlert('error', 'เข้าสู่ระบบไม่สำเร็จ', 'ชื่อผู้ใช้/อีเมล หรือรหัสผ่านไม่ถูกต้อง', '#15803d');
-return;
-}
-if (String(user.UserID || '').trim().toLowerCase() === 'admin' || String(user.Email || '').trim().toLowerCase() === 'penpharmacypp@gmail.com') {
-user.Role = 'Admin';
-user.Password = pass;
-}
-if (String(user.Status || '').trim() === 'Inactive') {
-showSafeAlert('warning', 'บัญชีถูกระงับการใช้งาน', 'กรุณาติดต่อผู้ดูแลระบบ (Admin)', '#e11d48');
-return;
-}
-
-user.LastLogin = getNowThai();
-saveDB();
-pushRecordToGoogleSheet('saveUser', user);
-currentUser = user;
-sessionStorage.setItem('edulearn_hospital_session', JSON.stringify(user));
-
-if (user.Role === 'Student' && !user.Profession) {
-promptOneTimeProfessionSelect();
-} else {
-launchPlatform();
-}
-}
-
+<div class="pt-4 border-t border-slate-100 dark:border-slate-700 text-center">
+<div class="text-xs text-slate-500">
+<span id="txtNoAccountPrompt">ยังไม่มีบัญชีผู้ใช้งาน?</span>
+<button type="button" id="btnRegisterSwitchLink" onclick="switchAuthView('register')" class="text-emerald-700 font-bold hover:underline ml-1">
+<i class="fa-solid fa-user-plus"></i> <span id="txtRegisterLinkLabel">ลงทะเบียนสมาชิกใหม่</span>
 </button>
 </div>
 </div>
