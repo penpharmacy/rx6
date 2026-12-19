@@ -283,6 +283,464 @@ color: #ffffff !important;
 </div>
 </div>
 
+<!-- VIEW B: REGISTER FORM -->
+<div id="authRegisterView" class="hidden space-y-3">
+<div class="flex justify-between items-center border-b pb-2 dark:border-slate-700">
+<h3 class="font-bold text-sm text-emerald-900 dark:text-white"><i class="fa-solid fa-user-plus mr-1 text-emerald-600"></i> ลงทะเบียนบุคลากรใหม่</h3>
+<button type="button" onclick="switchAuthView('login')" class="text-xs text-slate-500 hover:text-emerald-700"><i class="fa-solid fa-arrow-left mr-1"></i> กลับหน้าเข้าสู่ระบบ</button>
+</div>
+<form id="registerForm" class="space-y-3 text-xs">
+<div class="grid grid-cols-2 gap-2">
+<div>
+<label class="font-semibold block mb-1">ชื่อผู้ใช้ / รหัสพนักงาน (ID) *</label>
+<input type="text" id="regUserId" required placeholder="เช่น EMP105 (ห้ามซ้ำ)" class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+</div>
+<div>
+<label class="font-semibold block mb-1">รหัสผ่าน *</label>
+<div class="flex rounded-xl border dark:border-slate-700 dark:bg-slate-900 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-600">
+<input type="password" id="regPass" required placeholder="ตั้งรหัสผ่าน" class="w-full px-3 py-2 bg-transparent outline-none">
+<button type="button" onclick="toggleRegPasswordVisibility()" class="px-2.5 border-l border-slate-200 dark:border-slate-700 text-slate-500 hover:text-emerald-700 transition" title="แสดง/ซ่อนรหัสผ่าน">
+<i id="regPassEyeIcon" class="fa-regular fa-eye"></i>
+</button>
+</div>
+</div>
+</div>
+<div>
+<label class="font-semibold block mb-1">คำนำหน้า ชื่อ-นามสกุล *</label>
+<input type="text" id="regFullName" required placeholder="เช่น พว.สมหญิง ใจดี" class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+</div>
+<div>
+<label class="font-semibold block mb-1">อีเมล (ห้ามซ้ำ — สำหรับกู้คืนรหัสผ่านและรับเกียรติบัตร) *</label>
+<input type="email" id="regEmail" required placeholder="name@hospital.go.th" class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+</div>
+<div>
+<label class="font-semibold block mb-1">แผนกในโรงพยาบาล *</label>
+<select id="regDepartment" required class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900"></select>
+</div>
+<div>
+<label class="font-semibold block mb-1 text-emerald-700 dark:text-emerald-300">สายวิชาชีพ (เลือกได้เพียงครั้งเดียวตอนสมัคร) *</label>
+<select id="regProfession" required class="w-full px-3 py-2 rounded-xl border border-emerald-200 dark:border-slate-700 dark:bg-slate-900 font-semibold"></select>
+</div>
+<div class="p-3 rounded-2xl bg-emerald-50/70 dark:bg-slate-700/50 space-y-2 border border-emerald-100 dark:border-slate-600">
+<label class="font-bold block text-emerald-900 dark:text-emerald-300"><i class="fa-solid fa-shield-halved mr-1"></i> คำถามความปลอดภัยกรณีลืมรหัสผ่าน *</label>
+<select id="regSecQuestion" required class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+<option value="โรงพยาบาลแรกที่คุณเริ่มปฏิบัติงานคือที่ใด?">โรงพยาบาลแรกที่คุณเริ่มปฏิบัติงานคือที่ใด?</option>
+<option value="ชื่อสัตว์เลี้ยงตัวแรกของคุณคืออะไร?">ชื่อสัตว์เลี้ยงตัวแรกของคุณคืออะไร?</option>
+<option value="เบอร์โทรศัพท์ 4 ตัวท้ายของเบอร์ส่วนตัวคืออะไร?">เบอร์โทรศัพท์ 4 ตัวท้ายของเบอร์ส่วนตัวคืออะไร?</option>
+<option value="จังหวัดบ้านเกิดของคุณคือจังหวัดใด?">จังหวัดบ้านเกิดของคุณคือจังหวัดใด?</option>
+</select>
+<input type="text" id="regSecAnswer" required placeholder="พิมพ์คำตอบความปลอดภัยของคุณ" class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+</div>
+<button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">
+<i class="fa-solid fa-check-circle mr-1"></i> ยืนยันการลงทะเบียน
+</button>
+</form>
+</div>
+</div>
+</div>
+
+<!-- ==================== 2. หน้าหลักของระบบ (Main Platform Layout) ==================== -->
+<div id="appLayout" class="hidden min-h-screen flex flex-col">
+<header id="topNavbar" class="sticky top-0 z-30 bg-white/95 dark:bg-slate-800/95 backdrop-blur border-b border-slate-200 dark:border-slate-700 px-4 lg:px-8 h-16 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">
+<i class="fa-solid fa-bars text-lg"></i>
+</button>
+<div id="navBrandLogoBox" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-900 to-emerald-500 text-white flex items-center justify-center shadow overflow-hidden">
+<i id="navBrandLogoIcon" class="fa-solid fa-capsules"></i>
+<img id="navBrandLogoImg" src="" class="hidden w-full h-full object-cover" alt="Brand">
+</div>
+<div>
+<div id="navBrandTitle" class="font-bold text-emerald-900 dark:text-white leading-tight">E-Learning Pharmacy</div>
+<div id="navBrandSub" class="text-[11px] text-slate-500 dark:text-slate-400">Hospital Digital Training Platform</div>
+</div>
+</div>
+
+<div class="flex items-center gap-2 sm:gap-3">
+<button onclick="syncAllDataWithGoogleSheet(true)" id="gsSyncStatusBtn" class="flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-slate-600 hover:bg-emerald-100 transition" title="คลิกเพื่อซิงก์ข้อมูลกับ Supabase ทันที">
+<i class="fa-solid fa-cloud-arrow-up"></i>
+<span id="gsSyncStatusText" class="hidden sm:inline">Supabase Ready</span>
+</button>
+
+<div id="professionStatusBox" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-slate-700 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-slate-600">
+<i class="fa-solid fa-user-doctor"></i>
+<span id="currentUserProfessionBadge">ไม่ได้ระบุวิชาชีพ</span>
+<button id="btnRequestProfChange" type="button" onclick="openRequestProfessionChangeModal()" class="ml-1.5 px-2 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold transition" title="ส่งคำขอแก้ไขสายวิชาชีพไปยังผู้ดูแลระบบ">
+ขอแก้ไข
+</button>
+</div>
+
+<button onclick="toggleDarkMode()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-amber-400 hover:scale-105 transition" title="สลับโหมดมืด/สว่าง">
+<i id="darkModeIcon" class="fa-solid fa-moon"></i>
+</button>
+
+<button onclick="forceSyncAndClearDeviceCache()" id="btnClearCacheTop" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-amber-600 dark:text-amber-300 hover:scale-105 transition" title="ล้างแคชเก่าในเครื่องและซิงก์ข้อมูลล่าสุด">
+<i class="fa-solid fa-broom"></i>
+</button>
+
+<div class="relative">
+<button onclick="toggleNotifPanel()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center relative hover:scale-105 transition">
+<i class="fa-solid fa-bell text-slate-600 dark:text-slate-200"></i>
+<span id="notifBadge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+</button>
+<div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50">
+<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
+<span class="font-bold text-sm">การแจ้งเตือนระบบ</span>
+<div class="flex items-center gap-2">
+<span id="adminBroadcastBtnPlaceholder"></span>
+<span class="text-xs text-blue-600 cursor-pointer hover:underline" onclick="markAllNotifRead()">อ่านทั้งหมด</span>
+</div>
+</div>
+<div id="notifListContainer" class="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700"></div>
+</div>
+</div>
+
+<div class="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700">
+<img id="navUserAvatar" src="https://ui-avatars.com/api/?name=User&background=15803d&color=fff" class="w-9 h-9 rounded-full object-cover ring-2 ring-emerald-500/30" alt="avatar">
+<div class="hidden md:block text-left">
+<div id="navUserName" class="text-xs font-bold leading-none">ชื่อผู้ใช้</div>
+<span id="navUserRole" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 font-semibold inline-block mt-1">Role</span>
+</div>
+<button onclick="openMyProfileSettingsModal()" class="p-2 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-xl transition" title="ตั้งค่า Email สำหรับรับเกียรติบัตร">
+<i class="fa-solid fa-envelope-circle-check text-base"></i>
+</button>
+<button onclick="logoutSystem()" class="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition" title="ออกจากระบบ">
+<i class="fa-solid fa-power-off"></i>
+</button>
+</div>
+</div>
+</header>
+
+<div class="flex-1 flex overflow-hidden">
+<aside id="sidebarPanel" class="fixed lg:static inset-y-0 left-0 z-20 w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 p-4 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 overflow-y-auto">
+<div class="space-y-1 mt-12 lg:mt-0" id="sidebarMenuContainer"></div>
+<div id="sidebarFooterBanner" class="mt-6 p-3.5 rounded-2xl bg-gradient-to-br from-emerald-900 to-emerald-700 text-white text-xs space-y-1.5">
+<div class="flex items-center justify-between">
+<span id="sidebarFooterTitle" class="font-bold"><i class="fa-solid fa-envelope-circle-check text-amber-300 mr-1"></i> Email & Supabase</span>
+<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+</div>
+<p id="sidebarFooterDesc" class="text-emerald-100 text-[11px]">เชื่อมต่อ Supabase และส่งเกียรติบัตร PDF เข้าอีเมลอัตโนมัติ</p>
+</div>
+</aside>
+
+<main class="flex-1 overflow-y-auto p-4 lg:p-8 space-y-6" id="mainViewContent"></main>
+</div>
+</div>
+
+<!-- ==================== 3. MODALS ==================== -->
+
+<!-- Course Modal -->
+<div id="courseModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+<div class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+<div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-700 mb-4">
+<h3 class="font-bold text-lg text-blue-900 dark:text-white"><i class="fa-solid fa-layer-group mr-2"></i>จัดการรายวิชา / คอร์สเรียน</h3>
+<button onclick="closeModal('courseModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+</div>
+<form id="courseForm" class="space-y-3 text-sm">
+<input type="hidden" id="fmCourseId">
+<div>
+<label class="font-semibold block mb-1">ชื่อรายวิชา / คอร์สเรียน *</label>
+<input type="text" id="fmCourseName" required class="w-full px-3.5 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+</div>
+<div>
+<label class="font-semibold block mb-1">คำอธิบายรายวิชา</label>
+<textarea id="fmCourseDesc" rows="2" class="w-full px-3.5 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900"></textarea>
+</div>
+<div class="p-3 rounded-2xl bg-indigo-50/70 dark:bg-slate-700/50 border border-indigo-100 dark:border-slate-600">
+<label class="font-bold block mb-1.5 text-xs text-indigo-900 dark:text-indigo-300"><i class="fa-solid fa-user-doctor mr-1"></i> กำหนดสายวิชาชีพที่เข้าเรียน/สอบคอร์สนี้ได้ (เลือกได้หลายวิชาชีพ)</label>
+<div id="fmCourseProfessionsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs max-h-36 overflow-y-auto"></div>
+</div>
+<div class="grid grid-cols-3 gap-2">
+<div>
+<label class="font-semibold block mb-1 text-xs">เกณฑ์สอบผ่าน (%)</label>
+<input type="number" id="fmCoursePass" value="70" min="1" max="100" required class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+</div>
+<div>
+<label class="font-semibold block mb-1 text-xs">จำนวนบทเรียน</label>
+<input type="number" id="fmCourseTotalLessons" value="2" min="1" required class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+</div>
+<div>
+<label class="font-semibold block mb-1 text-xs">สถานะคอร์ส</label>
+<select id="fmCourseStatus" class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+<option value="Active">เปิดใช้งาน (Active)</option>
+<option value="Inactive">ปิดใช้งาน (Inactive)</option>
+</select>
+</div>
+</div>
+<div>
+<label class="font-semibold block mb-1 text-xs">รูปปกคอร์สเรียน (ใส่ URL หรืออัปโหลดไฟล์ — อัปเดตทุกเครื่องอัตโนมัติ)</label>
+<div class="flex gap-2">
+<input type="text" id="fmCourseCover" oninput="updateImgPreview('fmCourseCover', 'fmCourseCoverPreview')" placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900 text-xs">
+<label class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 dark:bg-slate-700 dark:text-blue-300 text-xs font-semibold cursor-pointer hover:bg-blue-100 shrink-0">
+<i class="fa-solid fa-upload"></i> อัปโหลด
+<input type="file" accept="image/*" class="hidden" onchange="importCourseCoverFile(this)">
+</label>
+<button type="button" onclick="clearInputField('fmCourseCover', 'fmCourseCoverPreview')" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100 shrink-0" title="ลบรูปปก">
+<i class="fa-solid fa-trash-can"></i>
+</button>
+</div>
+<div class="mt-2">
+<img id="fmCourseCoverPreview" src="" class="hidden w-full h-32 object-cover rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm" alt="ตัวอย่างรูปปกคอร์ส">
+</div>
+</div>
+<div class="flex justify-end gap-2 pt-3">
+<button type="button" onclick="closeModal('courseModal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 font-medium">ยกเลิก</button>
+<button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">บันทึกคอร์ส</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- Lesson Modal -->
+<div id="lessonModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+<div class="bg-white dark:bg-slate-800 rounded-3xl max-w-xl w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+<div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-700 mb-4">
+<h3 class="font-bold text-lg text-blue-900 dark:text-white"><i class="fa-solid fa-book-medical mr-2"></i>เพิ่ม / แก้ไขบทเรียน</h3>
+<button onclick="closeModal('lessonModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+</div>
+<form id="lessonForm" class="space-y-3 text-sm">
+<input type="hidden" id="fmLessonId">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div>
+<label class="font-semibold block mb-1">เลือกรายวิชา (Course) *</label>
+<select id="fmLessonCourseId" required class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900"></select>
+</div>
+<div>
+<label class="font-semibold block mb-1">สถานะบทเรียน</label>
+<select id="fmLessonStatus" class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+<option value="Active">เปิดเรียน (Active)</option>
+<option value="Inactive">ปิดชั่วคราว (Inactive)</option>
+</select>
+</div>
+</div>
+<div class="p-3 rounded-2xl bg-indigo-50/70 dark:bg-slate-700/50 border border-indigo-100 dark:border-slate-600">
+<label class="font-bold block mb-1.5 text-xs text-indigo-900 dark:text-indigo-300"><i class="fa-solid fa-user-doctor mr-1"></i> สายวิชาชีพสำหรับบทเรียนนี้ (เลือกได้หลายวิชาชีพ)</label>
+<div id="fmLessonProfessionsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs max-h-32 overflow-y-auto"></div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div>
+<label class="font-semibold block mb-1">ชื่อบทเรียน (Title) *</label>
+<input type="text" id="fmLessonTitle" required class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+</div>
+<div>
+<label class="font-semibold block mb-1">หมวดหมู่รายวิชา</label>
+<input type="text" id="fmLessonCategory" required placeholder="เช่น เภสัชกรรมคลินิก" class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+</div>
+</div>
+<div>
+<label class="font-semibold block mb-1">เนื้อหาบทเรียน (Description)</label>
+<textarea id="fmLessonDesc" rows="3" required class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900"></textarea>
+</div>
+<div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center justify-between">
+<div>
+<div class="font-bold text-xs text-amber-900 dark:text-amber-300"><i class="fa-solid fa-lock mr-1"></i> โหมดบังคับดูวิดีโอปกติ (ห้ามกดเลื่อนข้าม)</div>
+<div class="text-[11px] text-amber-700 dark:text-amber-400">ป้องกันไม่ให้ผู้เรียนลากแถบเวลาไปข้างหน้า ต้องเล่นตามปกติจนจบ</div>
+</div>
+<input type="checkbox" id="fmLessonStrictVideo" class="w-5 h-5 rounded text-blue-600">
+</div>
+<div class="space-y-2 pt-1">
+<div class="text-xs font-bold text-slate-600 dark:text-slate-300">สื่อการสอน (รองรับ Canva, YouTube, วิดีโอ, เอกสาร และรูปภาพ — กดปุ่มถังขยะเพื่อลบข้อมูลที่เคยลงไว้):</div>
+<div class="p-2.5 rounded-xl bg-cyan-50/70 dark:bg-cyan-950/20 border border-cyan-200 dark:border-cyan-800 space-y-1.5">
+<div class="flex gap-1.5">
+<input type="text" id="fmLessonCanva" placeholder="วางลิงก์แชร์ หรือ โค้ด Embed จาก Canva" class="flex-1 px-3 py-2 rounded-xl border border-cyan-200 dark:border-slate-700 dark:bg-slate-900 text-xs">
+<button type="button" onclick="clearInputField('fmLessonCanva')" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100 shrink-0" title="ลบลิงก์ Canva">
+<i class="fa-solid fa-trash-can"></i> ลบ
+</button>
+</div>
+</div>
+<div class="flex gap-1.5">
+<input type="text" id="fmLessonVideo" placeholder="ลิงก์วิดีโอ YouTube หรือ .mp4" class="flex-1 px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900 text-xs">
+<label class="px-2.5 py-2 rounded-xl bg-red-50 text-red-700 text-xs font-semibold cursor-pointer hover:bg-red-100 shrink-0">
+<i class="fa-solid fa-video"></i> นำเข้าวิดีโอ
+<input type="file" accept="video/*" class="hidden" onchange="importFileToInput(this, 'fmLessonVideo')">
+</label>
+<button type="button" onclick="clearInputField('fmLessonVideo')" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100 shrink-0" title="ลบวิดีโอ">
+<i class="fa-solid fa-trash-can"></i>
+</button>
+</div>
+<div class="flex gap-1.5">
+<input type="text" id="fmLessonPdf" placeholder="ลิงก์เอกสาร PDF / Slide / Google Drive" class="flex-1 px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900 text-xs">
+<label class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold cursor-pointer hover:bg-rose-100 shrink-0">
+<i class="fa-solid fa-file-arrow-up"></i> นำเข้าเอกสาร
+<input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" class="hidden" onchange="importFileToInput(this, 'fmLessonPdf')">
+</label>
+<button type="button" onclick="clearInputField('fmLessonPdf')" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100 shrink-0" title="ลบเอกสาร">
+<i class="fa-solid fa-trash-can"></i>
+</button>
+</div>
+<div class="flex gap-1.5">
+<input type="text" id="fmLessonImg" placeholder="ลิงก์รูปภาพประกอบบทเรียน (หรือกด Ctrl+V วางรูป)" class="flex-1 px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900 text-xs">
+<label class="px-2.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold cursor-pointer hover:bg-emerald-100 shrink-0">
+<i class="fa-solid fa-image"></i> นำเข้ารูปภาพ
+<input type="file" accept="image/*" class="hidden" onchange="importFileToInput(this, 'fmLessonImg')">
+</label>
+<button type="button" onclick="clearInputField('fmLessonImg')" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100 shrink-0" title="ลบรูปภาพ">
+<i class="fa-solid fa-trash-can"></i>
+</button>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1">
+<label class="font-semibold text-xs">ข้อความสรุป / เนื้อหาเพิ่มเติมใต้สื่อ (Extra Text)</label>
+<button type="button" onclick="clearInputField('fmLessonExtraText')" class="text-[11px] text-rose-600 hover:underline"><i class="fa-solid fa-eraser mr-0.5"></i> ล้างข้อความ</button>
+</div>
+<textarea id="fmLessonExtraText" rows="2" placeholder="พิมพ์ข้อความคำอธิบายเพิ่มเติม หมายเหตุ หรือข้อควรระวังสำหรับผู้เรียน..." class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900 text-xs"></textarea>
+</div>
+<div class="p-3 rounded-2xl bg-indigo-50/60 dark:bg-slate-700/40 border border-indigo-200 dark:border-slate-600 space-y-2">
+<div class="flex flex-wrap justify-between items-center gap-1.5">
+<span class="font-bold text-xs text-indigo-900 dark:text-indigo-300"><i class="fa-solid fa-layer-group mr-1"></i> เพิ่มรูป / ลิงก์ / ไฟล์ / ข้อความอื่นเพิ่มเติม</span>
+<div class="flex flex-wrap gap-1">
+<button type="button" onclick="addLessonExtraMediaItem('image')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">+ รูปภาพ</button>
+<button type="button" onclick="addLessonExtraMediaItem('link')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">+ ลิงก์/วิดีโอ</button>
+<button type="button" onclick="addLessonExtraMediaItem('file')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">+ ไฟล์</button>
+<button type="button" onclick="addLessonExtraMediaItem('text')" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-[11px] font-bold">+ ข้อความ</button>
+</div>
+</div>
+<div id="fmLessonExtraMediaList" class="space-y-2"></div>
+</div>
+</div>
+<div class="flex justify-end gap-2 pt-3">
+<button type="button" onclick="closeModal('lessonModal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 font-medium">ยกเลิก</button>
+<button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">บันทึกบทเรียน</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- Quiz Modal -->
+<div id="quizModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+<div class="bg-white dark:bg-slate-800 rounded-3xl max-w-2xl w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+<div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-700 mb-4">
+<h3 id="quizModalHeading" class="font-bold text-lg text-blue-900 dark:text-white"><i class="fa-solid fa-circle-question mr-2"></i>สร้าง / แก้ไขข้อสอบ (ก่อนเรียน / หลังเรียน)</h3>
+<button onclick="closeModal('quizModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+</div>
+<form id="quizFormModal" class="space-y-3 text-sm">
+<input type="hidden" id="fmQuizId">
+<div class="grid grid-cols-3 gap-2">
+<div>
+<label class="font-semibold block mb-1 text-xs">รายวิชา *</label>
+<select id="fmQuizCourseId" required class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900 text-xs"></select>
+</div>
+<div>
+<label class="font-semibold block mb-1 text-xs">ช่วงการสอบ *</label>
+<select id="fmQuizStage" class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900 text-xs font-bold text-blue-700">
+<option value="POST">ข้อสอบหลังเรียน (Post-test)</option>
+<option value="PRE">ข้อสอบก่อนเรียน (Pre-test)</option>
+</select>
+</div>
+<div>
+<label class="font-semibold block mb-1 text-xs">รูปแบบโจทย์ *</label>
+<select id="fmQuizType" onchange="onQuizTypeChange()" class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900 text-xs">
+<option value="MCQ">ปรนัย (เลือกตอบเดียว)</option>
+<option value="TF">ถูก / ผิด</option>
+<option value="FILL">เติมคำสั้นๆ</option>
+<option value="MULTI">เลือกได้หลายข้อ</option>
+</select>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1">
+<label class="font-semibold">คำถาม *</label>
+<button type="button" onclick="clearInputField('fmQuizQuestion')" class="text-[11px] text-rose-600 hover:underline">ล้างคำถาม</button>
+</div>
+<textarea id="fmQuizQuestion" rows="2" required onpaste="handlePasteToTarget(event, 'fmQuizImage', 'fmQuizImagePreview')" class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900"></textarea>
+</div>
+<div class="space-y-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600">
+<div class="flex gap-1.5">
+<input type="text" id="fmQuizImage" oninput="updateImgPreview('fmQuizImage', 'fmQuizImagePreview')" placeholder="URL รูปภาพประกอบโจทย์" class="flex-1 px-3 py-2 rounded-xl border text-xs dark:border-slate-700 dark:bg-slate-900">
+<label class="px-2.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold cursor-pointer hover:bg-emerald-100 shrink-0">
+<i class="fa-solid fa-image"></i> นำเข้ารูป
+<input type="file" accept="image/*" class="hidden" onchange="importFileToInput(this, 'fmQuizImage')">
+</label>
+<button type="button" onclick="clearInputField('fmQuizImage', 'fmQuizImagePreview')" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100 shrink-0"><i class="fa-solid fa-trash-can"></i></button>
+</div>
+<img id="fmQuizImagePreview" class="hidden max-h-32 rounded-xl border object-contain" alt="">
+<div class="flex gap-1.5">
+<input type="text" id="fmQuizVideo" placeholder="ลิงก์ YouTube หรือไฟล์วิดีโอ .mp4" class="flex-1 px-3 py-2 rounded-xl border text-xs dark:border-slate-700 dark:bg-slate-900">
+<button type="button" onclick="clearInputField('fmQuizVideo')" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100 shrink-0"><i class="fa-solid fa-trash-can"></i></button>
+</div>
+<div class="flex gap-1.5">
+<input type="text" id="fmQuizExtraText" placeholder="ข้อความคำอธิบายเพิ่มเติม (ถ้ามี)" class="flex-1 px-3 py-2 rounded-xl border text-xs dark:border-slate-700 dark:bg-slate-900">
+<button type="button" onclick="clearInputField('fmQuizExtraText')" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100 shrink-0"><i class="fa-solid fa-trash-can"></i></button>
+</div>
+<div id="fmQuizExtraMediaList" class="space-y-2"></div>
+</div>
+<div id="boxChoices" class="space-y-2">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+<div class="p-2.5 rounded-xl border dark:border-slate-700 space-y-1.5">
+<input type="text" id="fmChoiceA" placeholder="ตัวเลือก A" class="w-full px-2.5 py-1.5 rounded-lg border dark:border-slate-700 dark:bg-slate-900 text-xs">
+<input type="hidden" id="fmChoiceAImg"><img id="fmChoiceAImgPrev" class="hidden max-h-20 rounded-lg border object-contain" alt=""><div id="fmChoiceAExtraList"></div>
+</div>
+<div class="p-2.5 rounded-xl border dark:border-slate-700 space-y-1.5">
+<input type="text" id="fmChoiceB" placeholder="ตัวเลือก B" class="w-full px-2.5 py-1.5 rounded-lg border dark:border-slate-700 dark:bg-slate-900 text-xs">
+<input type="hidden" id="fmChoiceBImg"><img id="fmChoiceBImgPrev" class="hidden max-h-20 rounded-lg border object-contain" alt=""><div id="fmChoiceBExtraList"></div>
+</div>
+<div class="p-2.5 rounded-xl border dark:border-slate-700 space-y-1.5">
+<input type="text" id="fmChoiceC" placeholder="ตัวเลือก C" class="w-full px-2.5 py-1.5 rounded-lg border dark:border-slate-700 dark:bg-slate-900 text-xs">
+<input type="hidden" id="fmChoiceCImg"><img id="fmChoiceCImgPrev" class="hidden max-h-20 rounded-lg border object-contain" alt=""><div id="fmChoiceCExtraList"></div>
+</div>
+<div class="p-2.5 rounded-xl border dark:border-slate-700 space-y-1.5">
+<input type="text" id="fmChoiceD" placeholder="ตัวเลือก D" class="w-full px-2.5 py-1.5 rounded-lg border dark:border-slate-700 dark:bg-slate-900 text-xs">
+<input type="hidden" id="fmChoiceDImg"><img id="fmChoiceDImgPrev" class="hidden max-h-20 rounded-lg border object-contain" alt=""><div id="fmChoiceDExtraList"></div>
+</div>
+</div>
+</div>
+<div id="boxMCQ">
+<label class="font-semibold block mb-1">เฉลย</label>
+<select id="fmQuizCorrect" class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+<option value="A">ตัวเลือก A</option><option value="B">ตัวเลือก B</option><option value="C">ตัวเลือก C</option><option value="D">ตัวเลือก D</option>
+</select>
+</div>
+<div id="boxMulti" class="hidden">
+<label class="font-semibold block mb-1">เฉลย (เลือกได้มากกว่า 1 ข้อ)</label>
+<div class="flex gap-4">
+<label><input type="checkbox" class="multiCorrect" value="A"> A</label>
+<label><input type="checkbox" class="multiCorrect" value="B"> B</label>
+<label><input type="checkbox" class="multiCorrect" value="C"> C</label>
+<label><input type="checkbox" class="multiCorrect" value="D"> D</label>
+</div>
+</div>
+<div id="boxTF" class="hidden">
+<label class="font-semibold block mb-1">เฉลย</label>
+<select id="fmTFCorrect" class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900"><option value="TRUE">ถูก</option><option value="FALSE">ผิด</option></select>
+</div>
+<div id="boxFill" class="hidden">
+<label class="font-semibold block mb-1">เฉลย (คั่นด้วย | เช่น พาราเซตามอล|Paracetamol)</label>
+<input type="text" id="fmFillCorrect" class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+</div>
+<div>
+<label class="font-semibold block mb-1">คะแนน</label>
+<input type="number" id="fmQuizScore" value="10" min="1" required class="w-full px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-slate-900">
+</div>
+<div class="flex justify-end gap-2 pt-3">
+<button type="button" onclick="closeModal('quizModal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 font-medium">ยกเลิก</button>
+<button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">บันทึกข้อสอบ</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- Certificate Preview Modal -->
+<div id="certPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+<div class="bg-white dark:bg-slate-800 rounded-3xl max-w-4xl w-full p-6 shadow-2xl">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-bold text-lg text-blue-900 dark:text-white"><i class="fa-solid fa-award text-amber-500 mr-2"></i>เกียรติบัตรอิเล็กทรอนิกส์ (E-Certificate)</h3>
+<button onclick="closeModal('certPreviewModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+</div>
+<div id="certificateRenderBox" class="mx-auto overflow-x-auto"></div>
+<div class="flex flex-wrap justify-center gap-3 mt-6">
+<button onclick="downloadCertAsPDF()" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm flex items-center gap-2 shadow">
+<i class="fa-solid fa-file-pdf"></i> ดาวน์โหลด PDF
+</button>
+<button onclick="downloadCertAsPNG()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center gap-2 shadow">
+<i class="fa-solid fa-image"></i> บันทึกรูปภาพ (PNG)
+</button>
+<button onclick="sendCertToRegisteredEmail()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center gap-2 shadow">
+<i class="fa-solid fa-envelope-circle-check text-lg"></i> ส่งเกียรติบัตรเข้า Email ผู้ลงทะเบียน
+</button>
+</div>
+</div>
+</div>
+
 <!-- ====== supabase-adapter.js (ดักจับคำสั่งทั้งหมดส่งเข้า Supabase) ====== -->
 <script>
 /*
@@ -299,7 +757,6 @@ color: #ffffff !important;
 
   const EMAIL_FUNCTION = 'send-email';
   const origFetch = window.fetch.bind(window);
-
 
   const ENTITIES = {
     Users:         { table: 'users',         pk: 'UserID' },
