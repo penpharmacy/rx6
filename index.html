@@ -1070,8 +1070,8 @@ appTextColor: "#1e293b",
 primaryActionColor: "#16a34a",
 sidebarFromColor: "#15803d",
 sidebarToColor: "#65a30d",
-sidebarFooterTitle: "Email & Sheets",
-sidebarFooterDesc: "เชื่อมต่อ Google Sheets (pharmacyelearn) และส่งเกียรติบัตร PDF เข้าอีเมลอัตโนมัติ",
+sidebarFooterTitle: "Email & Supabase",
+sidebarFooterDesc: "เชื่อมต่อฐานข้อมูล Supabase Cloud และส่งเกียรติบัตร PDF เข้าอีเมลผ่าน Brevo API อัตโนมัติ",
 menuLabels: {
 dashboard: "แดชบอร์ด & สถิติ",
 classroom: "ห้องเรียนออนไลน์ (Learn)",
@@ -1081,7 +1081,7 @@ manageLessons: "จัดการคอร์ส & บทเรียน",
 adminRegConfig: "จัดการแผนก & วิชาชีพ",
 manageUsers: "จัดการผู้ใช้ & สิทธิ์ (Admin)",
 adminPermissions: "กำหนดสิทธิ์การแก้ไข/เพิ่มลด",
-adminThemeSettings: "ปรับแต่งเว็บแอป / สี / โลโก้ / Sheets",
+adminThemeSettings: "ปรับแต่งเว็บแอป / สี / โลโก้ / Supabase",
 adminDB: "🗄️ ฐานข้อมูลเบื้องหลัง (Admin)",
 systemArchitecture: "โครงสร้างระบบ (Admin Only)"
 },
@@ -1117,7 +1117,7 @@ manageUsersSubtitle: "Admin สามารถแก้ไขชื่อ-นา
 permissionsTitle: "กำหนดสิทธิ์การแก้ไข/เพิ่มลดข้อมูลในระบบ",
 permissionsSubtitle: "Admin สามารถกำหนดสิทธิ์พื้นฐานตามกลุ่มตำแหน่ง (Role) หรือกำหนดสิทธิ์พิเศษเจาะจงรายบุคคลได้",
 adminDbTitle: "🗄️ ฐานข้อมูลเบื้องหลัง (Admin DB Viewer)",
-adminDbSubtitle: "แสดง แก้ไข และลบข้อมูลทุกตารางในระบบแบบเรียลไทม์ (เชื่อมต่อกับ Google Sheets: pharmacyelearn)",
+adminDbSubtitle: "แสดง แก้ไข และลบข้อมูลทุกตารางในระบบแบบเรียลไทม์ (เชื่อมต่อกับ Supabase Cloud)",
 gasWebAppUrl: DEFAULT_GAS_WEB_APP_URL
 },
 ClassroomLayoutConfig: {
@@ -1453,7 +1453,7 @@ const endpoint = getFreshGasEndpoint();
 if (!endpoint) return null;
 markLocalWrite();
 isPushingToCloud = true;
-updateSyncStatusUI('กำลังบันทึก Google Sheets...', 'amber');
+updateSyncStatusUI('กำลังบันทึก Supabase...', 'amber');
 try {
 const cleanPayload = (payloadObj && typeof payloadObj === 'object') ? { ...payloadObj } : payloadObj;
 if (cleanPayload && '_localOnly' in cleanPayload) delete cleanPayload._localOnly;
@@ -1465,7 +1465,7 @@ body: JSON.stringify({ action: actionName, payload: cleanPayload })
 });
 const data = await res.json();
 markLocalWrite();
-updateSyncStatusUI(`ซิงก์: ${TARGET_SPREADSHEET_NAME}`, 'emerald');
+updateSyncStatusUI('ซิงก์: Supabase Cloud', 'emerald');
 return data;
 } catch (err) {
 updateSyncStatusUI('ออฟไลน์ (บันทึกในเครื่อง)', 'slate');
@@ -1633,14 +1633,14 @@ renderSidebarMenu();
 renderNotifications();
 switchView(currentView);
 }
-const sheetDisplay = json.spreadsheetName || TARGET_SPREADSHEET_NAME;
+const sheetDisplay = json.spreadsheetName || 'Supabase Cloud';
 updateSyncStatusUI(`ซิงก์: ${sheetDisplay}`, 'emerald');
 if (showToast) {
-showNonBlockingToast(`ดึงข้อมูลล่าสุดจากชีต "${sheetDisplay}" สำเร็จ`, 'success');
+showNonBlockingToast(`ดึงข้อมูลล่าสุดจาก "${sheetDisplay}" สำเร็จ`, 'success');
 }
 }
 } catch (err) {
-updateSyncStatusUI(`${TARGET_SPREADSHEET_NAME} Ready`, 'emerald');
+updateSyncStatusUI('Supabase Ready', 'emerald');
 }
 }
 
@@ -1922,7 +1922,7 @@ return { restored: 0, missing: 0, error: err };
 async function forceSyncAndClearDeviceCache() {
 Swal.fire({
 title: 'กำลังล้างแคชเก่าและซิงก์ข้อมูลล่าสุด...',
-text: 'ดึงข้อมูลทั้งหมดจาก Google Sheets (pharmacyelearn)',
+text: 'ดึงข้อมูลทั้งหมดจาก Supabase Cloud',
 allowOutsideClick: false,
 didOpen: () => Swal.showLoading()
 });
@@ -1951,7 +1951,7 @@ ensureDefaultAdminExists();
 await syncAllDataWithGoogleSheet(false);
 Swal.fire({
 icon: 'success',
-title: 'อัปเดตข้อมูลตรงกับ Google Sheets แล้ว!',
+title: 'อัปเดตข้อมูลตรงกับ Supabase แล้ว!',
 text: `พบคอร์สเรียน ${db.Courses.length} วิชา, บทเรียน ${db.Lessons.length} บท และแจ้งเตือน ${db.Notifications.filter(n => n.Type !== '__SYS_CONFIG__').length} รายการ`,
 confirmButtonColor: '#059669'
 });
@@ -2551,11 +2551,11 @@ setText('txtNoAccountPrompt', t.txtNoAccountPrompt || 'ยังไม่มี�
 setText('txtRegisterLinkLabel', t.txtRegisterLinkLabel || 'ลงทะเบียนสมาชิกใหม่');
 setText('navBrandTitle', t.navBrandTitle);
 setText('navBrandSub', t.navBrandSub);
-setText('sidebarFooterDesc', t.sidebarFooterDesc || 'เชื่อมต่อ Google Sheets (pharmacyelearn) และส่งเกียรติบัตร PDF เข้าอีเมลอัตโนมัติ');
+setText('sidebarFooterDesc', t.sidebarFooterDesc || 'เชื่อมต่อฐานข้อมูล Supabase Cloud และส่งเกียรติบัตร PDF เข้าอีเมลผ่าน Brevo API อัตโนมัติ');
 
 const sbFooterTitle = document.getElementById('sidebarFooterTitle');
 if (sbFooterTitle) {
-sbFooterTitle.innerHTML = `<i class="fa-solid fa-envelope-circle-check text-sky-300 mr-1"></i> ${sanitizeHTML(t.sidebarFooterTitle || 'Email & Sheets')}`;
+sbFooterTitle.innerHTML = `<i class="fa-solid fa-envelope-circle-check text-sky-300 mr-1"></i> ${sanitizeHTML(t.sidebarFooterTitle || 'Email & Supabase')}`;
 }
 
 const accentColor = t.authBtnColor || '#15803d';
@@ -2814,7 +2814,7 @@ pushRecordToGoogleSheet('saveUser', newUser);
 Swal.fire({
 icon: 'success',
 title: 'ลงทะเบียนสำเร็จ!',
-text: `ยินดีต้อนรับคุณ ${name} (${prof}) บันทึกลง Google Sheets เรียบร้อย สามารถเข้าสู่ระบบได้ทันที`,
+text: `ยินดีต้อนรับคุณ ${name} (${prof}) บันทึกข้อมูลลง Supabase เรียบร้อย สามารถเข้าสู่ระบบได้ทันที`,
 confirmButtonColor: '#059669'
 }).then(() => {
 document.getElementById('loginIdentity').value = email;
@@ -2967,13 +2967,13 @@ const sendJson = await sendRes.json();
 if (sendJson && sendJson.status === 'success') {
 emailSentOk = true;
 } else {
-errorDetail = sendJson?.message || 'Apps Script ไม่สามารถส่งอีเมลได้';
+errorDetail = sendJson?.message || 'Supabase Edge Function (send-email) ไม่สามารถส่งอีเมลได้';
 }
 } catch (err) {
 errorDetail = 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ส่งอีเมลได้: ' + err.message;
 }
 } else {
-errorDetail = 'ยังไม่ได้ตั้งค่า Google Apps Script Web App URL';
+errorDetail = 'ยังไม่ได้เชื่อมต่อระบบส่งอีเมล (Supabase Edge Function)';
 }
 
 if (!emailSentOk) {
@@ -2985,7 +2985,7 @@ html: `
 <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">
 <b>สาเหตุ:</b> ${sanitizeHTML(errorDetail)}
 </div>
-<p class="text-slate-500">💡 คุณสามารถกดแท็บ <b>"ตอบคำถามความปลอดภัย"</b> เพื่อดูรหัสผ่านได้ทันที หรือแจ้งผู้ดูแลระบบ (Admin) ตรวจสอบสิทธิ์การส่งอีเมลใน Google Apps Script ครับ</p>
+<p class="text-slate-500">💡 คุณสามารถกดแท็บ <b>"ตอบคำถามความปลอดภัย"</b> เพื่อดูรหัสผ่านได้ทันที หรือแจ้งผู้ดูแลระบบ (Admin) ตรวจสอบการตั้งค่า <code>BREVO_API_KEY</code> และ <code>FROM_EMAIL</code> ใน Supabase Edge Functions &gt; Secrets ครับ</p>
 </div>
 `,
 confirmButtonText: 'รับทราบ',
@@ -6287,13 +6287,13 @@ const emJson = await emRes.json();
 if (emJson && emJson.status === 'success') {
 emailSentOk = true;
 } else {
-emailErrorMsg = emJson?.message || 'ไม่สามารถส่งอีเมลได้';
+emailErrorMsg = emJson?.message || 'ไม่สามารถส่งอีเมลผ่าน Supabase Edge Function ได้';
 }
 } catch (emErr) {
 emailErrorMsg = emErr.message;
 }
 } else {
-emailErrorMsg = 'ยังไม่ได้ตั้งค่า Google Apps Script Web App URL';
+emailErrorMsg = 'ยังไม่ได้เชื่อมต่อระบบส่งอีเมล (Supabase Edge Function)';
 }
 
 Swal.fire({
@@ -8823,8 +8823,8 @@ const menuConfigRows = [
 container.innerHTML = `
 <div class="flex flex-wrap justify-between items-center gap-3">
 <div>
-<h2 class="text-2xl font-bold text-blue-900 dark:text-white"><i class="fa-solid fa-palette mr-2 text-blue-600"></i>ปรับแต่งเว็บแอปทุกหน้า / แท็บเมนู / สี / ไอคอน / Sheets</h2>
-<p class="text-xs text-slate-500">Admin สามารถแก้ไขสี ข้อความ แท็บเมนู สีปุ่ม พื้นหลัง รูปภาพ โลโก้ และไอคอนต่างๆ ในเว็บแอปทุกหน้า พร้อมซิงก์ทุกเครื่องทันที</p>
+<h2 class="text-2xl font-bold text-blue-900 dark:text-white"><i class="fa-solid fa-palette mr-2 text-blue-600"></i>ปรับแต่งเว็บแอปทุกหน้า / แท็บเมนู / สี / ไอคอน / Supabase</h2>
+<p class="text-xs text-slate-500">Admin สามารถแก้ไขสี ข้อความ แท็บเมนู สีปุ่ม พื้นหลัง รูปภาพ โลโก้ และไอคอนต่างๆ ในเว็บแอปทุกหน้า พร้อมซิงก์ทุกเครื่องผ่าน Supabase ทันที</p>
 </div>
 <div class="flex flex-wrap gap-2">
 <button onclick="clearBrowserImageCacheAndOptimize()" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow" title="แยกไฟล์รูปภาพ วิดีโอ และ PDF ไปเก็บใน IndexedDB โดยไม่ลบข้อมูลการเรียน">
@@ -9022,20 +9022,22 @@ ${iconOptions.map(ic => `<option value="${ic.val}" ${mIcons[m.id] === ic.val ? '
 </div>
 </div>
 
-<!-- 3. เชื่อมต่อ Google Sheets -->
+<!-- 3. เชื่อมต่อ Supabase Cloud -->
 <div class="md:col-span-2 custom-card bg-white dark:bg-slate-800 p-6 shadow-sm border border-emerald-200 dark:border-slate-700 space-y-3">
 <div class="flex flex-wrap justify-between items-center gap-2">
-<h3 class="font-bold text-sm text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-table mr-1.5 text-lg"></i> 3. เชื่อมต่อฐานข้อมูล Google Sheets: <span class="underline">pharmacyelearn</span></h3>
+<h3 class="font-bold text-sm text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-database mr-1.5 text-lg"></i> 3. การเชื่อมต่อฐานข้อมูลจริง: <span class="underline">Supabase Cloud</span></h3>
 <button type="button" onclick="syncAllDataWithGoogleSheet(true)" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">
-<i class="fa-solid fa-arrows-rotate mr-1"></i> ทดสอบซิงก์ข้อมูลตอนนี้
+<i class="fa-solid fa-arrows-rotate mr-1"></i> ทดสอบซิงก์ข้อมูล Supabase ตอนนี้
 </button>
 </div>
-<div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-slate-900/50 border border-emerald-200 text-[11px] text-emerald-900 dark:text-emerald-300">
-🎯 <b>ไฟล์เป้าหมาย:</b> <code>pharmacyelearn</code> (ID: <code>1VNOesayYl-mVbEgPurtE2luadyiQDPJAPjIQl3PEDUo</code>)
+<div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-slate-900/50 border border-emerald-200 text-[11px] text-emerald-900 dark:text-emerald-300 space-y-1">
+<div>🚀 <b>ฐานข้อมูลหลัก:</b> <code>Supabase Cloud</code> (<code>https://cdpehxzwmuyirfbgczgz.supabase.co</code>)</div>
+<div>📧 <b>ระบบส่งอีเมล OTP & เกียรติบัตร PDF:</b> <code>Supabase Edge Function (send-email)</code> ผ่าน Brevo API</div>
+<div class="text-emerald-700 dark:text-emerald-400">* ระบบนี้ดักจับคำสั่งผ่าน <code>supabase-adapter.js</code> และบันทึกลง Supabase 100% โดยไม่ใช้ Google Sheets แล้ว</div>
 </div>
 <div>
-<label class="font-semibold block mb-1">Google Apps Script Web App URL *</label>
-<input id="thGasUrl" type="text" value="${sanitizeHTML(t.gasWebAppUrl || DEFAULT_GAS_WEB_APP_URL)}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border dark:bg-slate-900 font-mono">
+<label class="font-semibold block mb-1 text-slate-500">Endpoint อ้างอิงภายใน (ถูกดักจับส่งเข้า Supabase อัตโนมัติ)</label>
+<input id="thGasUrl" type="text" value="${sanitizeHTML(t.gasWebAppUrl || DEFAULT_GAS_WEB_APP_URL)}" readonly class="w-full px-3 py-2 rounded-xl border bg-slate-100 dark:bg-slate-900/60 text-slate-500 font-mono">
 </div>
 </div>
 </div>
@@ -9196,17 +9198,17 @@ container.innerHTML = `
 <div class="flex flex-wrap justify-between items-center gap-3">
 <div>
 <h2 class="text-2xl font-bold text-blue-900 dark:text-white">🗄️ ฐานข้อมูลเบื้องหลัง (Admin DB Viewer)</h2>
-<p class="text-xs text-slate-500">แสดง แก้ไข และลบข้อมูลทุกตารางในระบบแบบเรียลไทม์ (เชื่อมต่อกับ Google Sheets: pharmacyelearn)</p>
+<p class="text-xs text-slate-500">แสดง แก้ไข และลบข้อมูลทุกตารางในระบบแบบเรียลไทม์ (เชื่อมต่อกับฐานข้อมูล Supabase Cloud)</p>
 </div>
 <div class="flex flex-wrap gap-2">
-<button onclick="hardResetLocalCacheAndReloadFromSheets()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow" title="ล้างข้อมูลแคชเก่าที่ค้างอยู่ในเบราว์เซอร์ทั้งหมด แล้วดึงข้อมูลใหม่ล่าสุดจาก Google Sheets">
-<i class="fa-solid fa-broom mr-1"></i> ล้างข้อมูลในเครื่องและโหลดใหม่จาก Google Sheets
+<button onclick="hardResetLocalCacheAndReloadFromSheets()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow" title="ล้างข้อมูลแคชเก่าที่ค้างอยู่ในเบราว์เซอร์ทั้งหมด แล้วดึงข้อมูลใหม่ล่าสุดจาก Supabase">
+<i class="fa-solid fa-broom mr-1"></i> ล้างข้อมูลในเครื่องและโหลดใหม่จาก Supabase
 </button>
 <button onclick="clearAdminDbTableAll('${adminDbTable}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow">
 <i class="fa-solid fa-trash-can mr-1"></i> ลบทั้งหมด / เคลียร์ตาราง ${sanitizeHTML(adminDbTable)}
 </button>
 <button onclick="syncAllDataWithGoogleSheet(true)" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow">
-<i class="fa-solid fa-cloud-arrow-down mr-1"></i> ดึงข้อมูลล่าสุดจาก Google Sheets
+<i class="fa-solid fa-cloud-arrow-down mr-1"></i> ดึงข้อมูลล่าสุดจาก Supabase
 </button>
 </div>
 </div>
@@ -9604,7 +9606,7 @@ const res = await Swal.fire({
 title: `ยืนยันการลบข้อมูลทั้งหมดในตาราง ${tableName}?`,
 html: `<div class="text-xs text-slate-600 space-y-1.5">
 <p>คุณกำลังจะลบข้อมูลจำนวน <strong class="text-rose-600">${deletableRows.length} รายการ</strong> ออกจากตาราง <strong>${sanitizeHTML(tableName)}</strong></p>
-<p class="text-blue-700 font-semibold">ระบบจะลบข้อมูลใน Google Sheets ให้โดยอัตโนมัติ (ไม่ต้องเข้าไปลบใน Google Sheet เอง)</p>
+<p class="text-blue-700 font-semibold">ระบบจะลบข้อมูลในฐานข้อมูล Supabase Cloud ให้โดยอัตโนมัติ</p>
 ${isUsersTable ? '<p class="text-[11px] text-amber-700">* บัญชี Admin หลักที่กำลังใช้งานจะไม่ถูกลบ</p>' : ''}
 </div>`,
 icon: 'warning',
@@ -9645,7 +9647,7 @@ syncGlobalSettingsToCloud();
 
 saveDB();
 renderAdminDBView(document.getElementById('mainViewContent'));
-showNonBlockingToast(`ลบข้อมูลทั้งหมดใน ${tableName} (${deletableRows.length} รายการ) เรียบร้อย กำลังซิงก์ Google Sheets...`, 'success');
+showNonBlockingToast(`ลบข้อมูลทั้งหมดใน ${tableName} (${deletableRows.length} รายการ) เรียบร้อย กำลังซิงก์ Supabase...`, 'success');
 
 if (meta) {
 const tasks = deletableRows
@@ -9666,11 +9668,11 @@ async function hardResetLocalCacheAndReloadFromSheets() {
 if (!hasPermission('viewDB')) return;
 
 const confirmRes = await Swal.fire({
-title: 'ล้างข้อมูลในเครื่องและโหลดใหม่จาก Google Sheets?',
+title: 'ล้างข้อมูลในเครื่องและโหลดใหม่จาก Supabase?',
 html: `<div class="text-left text-xs text-slate-600 space-y-2">
-<p>ระบบจะล้างข้อมูลแคชที่ค้างอยู่ในเบราว์เซอร์เครื่องนี้ทั้งหมด (<code>localStorage</code> และ <code>IndexedDB</code>) แล้วดึงข้อมูลชุดปัจจุบันจาก Google Sheets (<code>${TARGET_SPREADSHEET_NAME}</code>) มาแสดงใหม่ทันที</p>
+<p>ระบบจะล้างข้อมูลแคชที่ค้างอยู่ในเบราว์เซอร์เครื่องนี้ทั้งหมด (<code>localStorage</code> และ <code>IndexedDB</code>) แล้วดึงข้อมูลชุดปัจจุบันจาก <b>Supabase Cloud</b> มาแสดงใหม่ทันที</p>
 <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
-<i class="fa-solid fa-circle-info mr-1"></i> ข้อมูลจริงใน Google Sheets ของคุณจะไม่ถูกลบ และบัญชีที่กำลังเข้าสู่ระบบอยู่จะยังคงใช้งานต่อได้ทันที
+<i class="fa-solid fa-circle-info mr-1"></i> ข้อมูลจริงใน Supabase ของคุณจะไม่ถูกลบ และบัญชีที่กำลังเข้าสู่ระบบอยู่จะยังคงใช้งานต่อได้ทันที
 </div>
 </div>`,
 icon: 'warning',
@@ -9727,7 +9729,7 @@ await syncAllDataWithGoogleSheet(false);
 Swal.fire({
 icon: 'success',
 title: 'ล้างข้อมูลในเครื่องและโหลดใหม่สำเร็จ!',
-text: 'ข้อมูลทั้งหมดถูกซิงก์ตรงกับ Google Sheets ล่าสุดเรียบร้อยแล้ว',
+text: 'ข้อมูลทั้งหมดถูกซิงก์ตรงกับ Supabase Cloud ล่าสุดเรียบร้อยแล้ว',
 confirmButtonColor: '#059669'
 });
 } catch (err) {
@@ -9745,16 +9747,34 @@ confirmButtonColor: '#e11d48'
 function renderArchitectureGuideView(container) {
 if (!hasPermission('viewDB')) return;
 container.innerHTML = `
-<div class="custom-card bg-white dark:bg-slate-800 p-6 sm:p-8 shadow-sm border space-y-4">
-<h2 class="text-2xl font-bold text-blue-900 dark:text-white"><i class="fa-solid fa-code-branch mr-2 text-blue-600"></i>โครงสร้างระบบ & การเชื่อมต่อ GitHub + Google Sheets</h2>
-<p class="text-xs text-slate-600 dark:text-slate-300">ส่วนนี้แสดงเฉพาะผู้ดูแลระบบ (Admin) สำหรับการจัดการเชื่อมต่อฐานข้อมูล Google Sheets และ Deploy Web App</p>
-<div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/50 text-xs space-y-2">
-<div class="font-bold text-blue-700 dark:text-blue-300">ขั้นตอนการติดตั้งและเชื่อมต่อ:</div>
-<ol class="list-decimal pl-5 space-y-1.5">
-<li>นำไฟล์ <code>index.html</code>, <code>Code.gs</code>, <code>README.md</code> และ <code>.gitignore</code> อัปโหลดขึ้น GitHub Repository และเปิดใช้งาน GitHub Pages</li>
-<li>สร้าง Google Sheets ใหม่ ไปที่เมนู <b>ส่วนขยาย (Extensions) &gt; Apps Script</b> แล้ววางโค้ดจากไฟล์ <code>Code.gs</code></li>
-<li>เลือกฟังก์ชัน <code>SetupAllSheet</code> แล้วกด <b>Run (เรียกใช้)</b> 1 ครั้งเพื่อสร้างตารางและบัญชี Admin อัตโนมัติ</li>
-<li>กด <b>Deploy &gt; New deployment &gt; Web app</b> เลือก Execute as: <b>Me</b> และ Who has access: <b>Anyone</b> แล้วนำ Web App URL มากรอกในหน้า <b>ปรับแต่งเว็บแอป / สี / โลโก้ / Sheets</b></li>
+<div class="custom-card bg-white dark:bg-slate-800 p-6 sm:p-8 shadow-sm border space-y-5">
+<div>
+<h2 class="text-2xl font-bold text-emerald-900 dark:text-white"><i class="fa-solid fa-diagram-project mr-2 text-emerald-600"></i>โครงสร้างระบบ & ขั้นตอนการทำงานจริง (Supabase Cloud)</h2>
+<p class="text-xs text-slate-600 dark:text-slate-300 mt-1">สรุปสถาปัตยกรรมและกระบวนการทำงานจริงของระบบ E-Learning Pharmacy (ไม่ได้เชื่อมต่อ Google Sheets แล้ว)</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+<div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-slate-700/50 border border-emerald-200 dark:border-slate-600 space-y-1.5">
+<div class="font-bold text-emerald-800 dark:text-emerald-300"><i class="fa-solid fa-laptop-code mr-1"></i> 1. หน้าเว็บแอป (Frontend)</div>
+<p class="text-slate-600 dark:text-slate-300">ไฟล์ <code>index.html</code> ทำงานแบบ SPA มี <code>supabase-adapter.js</code> คอยดักจับคำสั่งบันทึก/ดึงข้อมูลทั้งหมดส่งเข้า Supabase โดยตรง</p>
+</div>
+<div class="p-4 rounded-2xl bg-blue-50/70 dark:bg-slate-700/50 border border-blue-200 dark:border-slate-600 space-y-1.5">
+<div class="font-bold text-blue-800 dark:text-blue-300"><i class="fa-solid fa-database mr-1"></i> 2. ฐานข้อมูล (Supabase)</div>
+<p class="text-slate-600 dark:text-slate-300">จัดเก็บข้อมูลทั้งหมดในตาราง PostgreSQL (<code>users</code>, <code>courses</code>, <code>lessons</code>, <code>progress</code>, <code>quiz</code>, <code>scores</code>, <code>certificates</code>, <code>notifications</code>, <code>system_settings</code>, <code>cert_settings</code>)</p>
+</div>
+<div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-slate-700/50 border border-indigo-200 dark:border-slate-600 space-y-1.5">
+<div class="font-bold text-indigo-800 dark:text-indigo-300"><i class="fa-solid fa-envelope-circle-check mr-1"></i> 3. ระบบส่งอีเมล (Edge Function)</div>
+<p class="text-slate-600 dark:text-slate-300">ใช้ Supabase Edge Function ชื่อ <code>send-email</code> เชื่อมต่อกับ <b>Brevo REST API</b> เพื่อส่งรหัส OTP กู้รหัสผ่าน และแนบไฟล์เกียรติบัตร PDF</p>
+</div>
+</div>
+
+<div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600 text-xs space-y-2">
+<div class="font-bold text-emerald-800 dark:text-emerald-300">ขั้นตอนการดูแลระบบและตรวจสอบเมื่อเกิดปัญหา (สำหรับ Admin):</div>
+<ol class="list-decimal pl-5 space-y-1.5 text-slate-700 dark:text-slate-200">
+<li><b>การดู/แก้ไขข้อมูลดิบ:</b> เข้าไปที่ <b>Supabase Dashboard &gt; Table Editor</b> เลือกตารางที่ต้องการ หรือดูผ่านเมนู <b>🗄️ ฐานข้อมูลเบื้องหลัง (Admin)</b> ในเว็บแอป</li>
+<li><b>การตั้งค่าส่งอีเมล (OTP & PDF):</b> ตรวจสอบใน <b>Supabase &gt; Edge Functions &gt; Secrets</b> ว่ามี <code>BREVO_API_KEY</code> (ขึ้นต้นด้วย <code>xkeysib-...</code> จากแท็บ <b>API keys &amp; MCP</b> ของ Brevo) และ <code>FROM_EMAIL</code> ที่ Verify แล้ว</li>
+<li><b>การย้ายข้อมูลเดิมจาก Google Sheets (ทำครั้งเดียว):</b> ใช้ไฟล์ <code>migrate_to_supabase.gs</code> รันฟังก์ชัน <code>migrateAllSheetsToSupabase</code> ใน Apps Script เพื่อนำเข้าข้อมูลเดิมสู่ Supabase</li>
+<li><b>การซิงก์ข้ามเครื่อง:</b> ทุกเครื่องจะดึงข้อมูลชุดเดียวกันจาก Supabase อัตโนมัติทุก 3 วินาที และมี <code>IndexedDB</code> ช่วยแคชไฟล์สื่อขนาดใหญ่ในเครื่อง</li>
 </ol>
 </div>
 </div>
@@ -10227,7 +10247,7 @@ n: db.Notifications,
 cfg: buildGlobalConfigSnapshot()
 });
 
-updateSyncStatusUI(`ซิงก์: ${json.spreadsheetName || TARGET_SPREADSHEET_NAME}`, 'emerald');
+updateSyncStatusUI(`ซิงก์: ${json.spreadsheetName || 'Supabase Cloud'}`, 'emerald');
 
 if (prevSignature !== nextSignature) {
 refreshOpenCertificateModalIfAny();
